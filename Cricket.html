@@ -1,0 +1,1615 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        font:
+          14px -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: #fff;
+        color: #000;
+      }
+      img {
+        max-width: 100%;
+      }
+      [hidden]:not([hidden="until-found" i]) {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <title>Cricverse cricket guide</title>
+    <meta
+      name="claude:search"
+      content="An interactive cricket guide website. Watch spin, swing and pace deliveries move, explore batting shots and fielding positions, learn rules, signals and statistics, and take a quiz. Dark night-match style with animated balls."
+    />
+    <meta name="claude:viewport-fit-sides" content="cover" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Manrope:wght@400;600;800&display=swap"
+    />
+    <style>
+      /* layout: floodlit night match; hero with live ball, then lab, maps, bento reference cards */
+      :root {
+        color-scheme: dark;
+        --bg: #130f2b;
+        --panel: #1e1942;
+        --line: #3729a0;
+        --ink: #f6f2ff;
+        --mute: #b4abd9;
+        --pink: #ff4f87;
+        --amber: #ffc247;
+        --turf: #1f7a5a;
+        --clay: #d9a66b;
+        --d: "Bricolage Grotesque", system-ui, sans-serif;
+        --b: "Manrope", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 70px;
+      }
+      body {
+        background:
+          radial-gradient(900px 500px at 85% -5%, #4a2470 0, transparent 70%),
+          radial-gradient(700px 500px at 0 30%, #14365c 0, transparent 70%),
+          var(--bg);
+        color: var(--ink);
+        font: 15px/1.6 var(--b);
+      }
+      .w {
+        max-width: 1100px;
+        margin: auto;
+        padding-left: max(16px, env(safe-area-inset-left, 0px));
+        padding-right: max(16px, env(safe-area-inset-right, 0px));
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--d);
+        line-height: 1.05;
+        margin: 0;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(44px, 9vw, 104px);
+        font-weight: 800;
+        letter-spacing: -0.035em;
+      }
+      h2 {
+        font-size: clamp(30px, 5vw, 52px);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin-bottom: 8px;
+      }
+      h3 {
+        font-size: 19px;
+      }
+      p {
+        margin: 8px 0;
+      }
+      .mute {
+        color: var(--mute);
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        height: env(safe-area-inset-top, 0px);
+        background: var(--bg);
+        z-index: 10;
+      }
+      nav {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 9;
+        background: #130f2be6;
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--line);
+      }
+      nav .w {
+        display: flex;
+        gap: 18px;
+        overflow-x: auto;
+        padding-block: 12px;
+        white-space: nowrap;
+      }
+      nav a {
+        color: var(--mute);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      nav a:hover {
+        color: var(--amber);
+      }
+      nav b {
+        font-family: var(--d);
+        color: var(--pink);
+      }
+      section {
+        padding-block: 56px 8px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 24px;
+        align-items: center;
+      }
+      .hero h1 span {
+        color: var(--pink);
+      }
+      canvas {
+        display: block;
+        max-width: 100%;
+      }
+      #heroBall {
+        width: 100%;
+        max-width: 380px;
+        margin: auto;
+        aspect-ratio: 1;
+      }
+      .btn,
+      button {
+        font: 600 14px var(--b);
+        color: var(--ink);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        padding: 9px 16px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+      }
+      button:hover,
+      .btn:hover {
+        border-color: var(--amber);
+      }
+      button[aria-pressed="true"] {
+        background: var(--amber);
+        border-color: var(--amber);
+        color: #1b1233;
+      }
+      .main {
+        background: var(--pink);
+        border-color: var(--pink);
+        color: #220814;
+      }
+      :focus-visible {
+        outline: 3px solid var(--amber);
+        outline-offset: 2px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 14px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 14px;
+        margin-top: 18px;
+      }
+      .card {
+        background: linear-gradient(160deg, #272054, var(--panel));
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 18px;
+        min-width: 0;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1.5fr;
+        gap: 14px;
+        margin-top: 8px;
+      }
+      .split > * {
+        min-width: 0;
+      }
+      #labBall {
+        width: 100%;
+        max-width: 260px;
+        aspect-ratio: 1;
+        margin: auto;
+      }
+      #top,
+      #side {
+        width: 100%;
+        background: #17123a;
+        border-radius: 12px;
+        margin-top: 6px;
+      }
+      .tag {
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--amber);
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 9px 12px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        color: var(--amber);
+        font-size: 13px;
+      }
+      svg {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+      .big {
+        font: 800 34px var(--d);
+        color: var(--amber);
+        font-variant-numeric: tabular-nums;
+      }
+      input {
+        font: 600 15px var(--b);
+        width: 100%;
+        background: #130f2b;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 9px 12px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        color: var(--mute);
+        margin-top: 8px;
+      }
+      input[type="range"] {
+        padding: 0;
+        accent-color: var(--pink);
+      }
+      footer {
+        padding-block: 48px;
+        color: var(--mute);
+        font-size: 13px;
+      }
+      footer a {
+        color: var(--amber);
+      }
+      @media (max-width: 760px) {
+        .hero,
+        .split {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+
+    <nav>
+      <div class="w">
+        <b>CRICVERSE</b><a href="#basics">Pitch</a><a href="#lab">Ball lab</a
+        ><a href="#batting">Batting</a><a href="#field">Fielding</a
+        ><a href="#rules">Rules</a><a href="#formats">Formats</a
+        ><a href="#stats">Stats</a><a href="#nepal">Nepal</a
+        ><a href="#quiz">Quiz</a>
+      </div>
+    </nav>
+    <main class="w">
+      <section class="hero">
+        <div>
+          <h1>See how cricket <span>really moves.</span></h1>
+          <p class="mute" style="font-size: 18px; max-width: 48ch">
+            Spin the ball, bend the swing, place the field. A visual guide from
+            your first over to match tactics.
+          </p>
+          <div class="chips">
+            <a class="btn main" href="#lab">Open the ball lab</a
+            ><a class="btn" href="#quiz">Test yourself</a>
+          </div>
+        </div>
+        <canvas
+          id="heroBall"
+          role="img"
+          aria-label="A spinning cricket ball"
+        ></canvas>
+      </section>
+
+      <section id="basics">
+        <h2>The ground and pitch</h2>
+        <p class="mute">
+          The ground is the full playing area. The pitch is the strip in the
+          middle, with a wicket at each end.
+        </p>
+        <div class="card">
+          <svg
+            viewBox="0 0 600 190"
+            role="img"
+            aria-label="Pitch diagram, 22 yards long and 10 feet wide"
+          >
+            <rect
+              x="30"
+              y="45"
+              width="540"
+              height="100"
+              rx="4"
+              fill="#d9a66b"
+            />
+            <g stroke="#fff" stroke-width="2">
+              <path d="M80 55V135M520 55V135M110 30V160M490 30V160" />
+              <path d="M50 55H110M50 135H110M490 55H550M490 135H550" />
+            </g>
+            <g fill="#5a2a12">
+              <circle cx="80" cy="87" r="3.5" />
+              <circle cx="80" cy="95" r="3.5" />
+              <circle cx="80" cy="103" r="3.5" />
+              <circle cx="520" cy="87" r="3.5" />
+              <circle cx="520" cy="95" r="3.5" />
+              <circle cx="520" cy="103" r="3.5" />
+            </g>
+            <g fill="#f6f2ff" font-size="13" text-anchor="middle">
+              <text x="300" y="22">22 yards (20.12 m) between wickets</text>
+              <text x="110" y="180">Popping crease</text>
+              <text x="490" y="180">Popping crease</text>
+            </g>
+            <path d="M80 30H520" stroke="#ffc247" stroke-dasharray="4 4" />
+            <text
+              x="300"
+              y="100"
+              text-anchor="middle"
+              fill="#3b1d0a"
+              font-size="14"
+            >
+              10 ft (3.05 m) wide
+            </text>
+          </svg>
+          <p class="mute">
+            Wicket: 28 in (71.1 cm) high, 9 in (22.86 cm) wide. Bowling crease:
+            8 ft 8 in (2.64 m). Popping crease: 4 ft (1.22 m) in front of the
+            bowling crease. Return creases mark the sides of the bowler's area.
+            Two bails rest on three stumps.
+          </p>
+        </div>
+        <div class="grid" id="pitchTypes"></div>
+        <p class="mute">
+          Pitch behaviour also depends on preparation, weather, wear and the
+          ball.
+        </p>
+        <h3 style="margin-top: 28px">Kit bag</h3>
+        <div class="grid" id="kit"></div>
+        <h3 style="margin-top: 28px">Who does what (11 per side)</h3>
+        <div class="grid" id="roles"></div>
+      </section>
+
+      <section id="lab">
+        <h2>Ball lab</h2>
+        <p class="mute">
+          Pick a delivery. Watch the ball turn in your hand, then see its path.
+          Shown for a right-handed batter; movement is exaggerated so you can
+          see it.
+        </p>
+        <div class="chips" id="cats"></div>
+        <div class="chips" id="balls"></div>
+        <div class="split">
+          <div class="card">
+            <canvas
+              id="labBall"
+              role="img"
+              aria-label="Seam and spin of the selected ball"
+            ></canvas>
+            <p class="tag" id="spinNote" style="text-align: center"></p>
+            <h3 id="bName"></h3>
+            <p id="bText" class="mute"></p>
+            <p class="mute" style="font-size: 12px">
+              View from behind the bowler. Off side is left.
+            </p>
+          </div>
+          <div class="card">
+            <b>From above</b><canvas id="top" width="700" height="220"></canvas
+            ><b>From the side</b
+            ><canvas id="side" width="700" height="220"></canvas>
+            <p class="mute" style="font-size: 13px">
+              Pink is the delivery. The dashed line shows a ball that does not
+              deviate.
+            </p>
+          </div>
+        </div>
+        <p class="mute">
+          Common styles: right or left-arm fast, right or left-arm medium,
+          right-arm off-spin, right-arm leg-spin, left-arm orthodox and left-arm
+          wrist spin.
+        </p>
+      </section>
+
+      <section id="batting">
+        <h2>Shot map</h2>
+        <p class="mute">
+          Tap a shot to see where the ball usually goes (right-handed batter).
+        </p>
+        <div class="split">
+          <div class="card">
+            <svg
+              id="wheel"
+              viewBox="0 0 300 300"
+              role="img"
+              aria-label="Direction of the selected shot"
+            ></svg>
+          </div>
+          <div class="card">
+            <div class="chips" id="shots"></div>
+            <h3 id="sName"></h3>
+            <p id="sText" class="mute"></p>
+            <p class="mute">
+              Technique also means front-foot and back-foot play, defence,
+              leaving the ball, rotating strike, running between wickets,
+              power-hitting and changing stance.
+            </p>
+          </div>
+        </div>
+        <div class="grid" id="batTerms"></div>
+      </section>
+
+      <section id="field">
+        <h2>Fielding positions</h2>
+        <p class="mute">
+          Tap a dot or a name. The bowler runs in from the bottom; off side is
+          left.
+        </p>
+        <div class="split">
+          <div class="card">
+            <h3 id="fName"></h3>
+            <p id="fText" class="mute"></p>
+            <div class="chips" id="fList"></div>
+          </div>
+          <div class="card">
+            <svg
+              id="ground"
+              viewBox="0 0 400 400"
+              aria-label="Fielding positions map"
+            ></svg>
+          </div>
+        </div>
+      </section>
+
+      <section id="rules">
+        <h2>How a match works</h2>
+        <div class="grid" id="flow"></div>
+        <h3 style="margin-top: 32px">Ten ways to get out</h3>
+        <div class="grid" id="outs"></div>
+        <p class="mute">
+          Each has exact conditions in the Laws. A ball hitting the body is not
+          automatically LBW.
+        </p>
+        <h3 style="margin-top: 32px">Extras and boundaries</h3>
+        <div class="grid" id="extras"></div>
+        <h3 style="margin-top: 32px">
+          Powerplay simulator (men's internationals)
+        </h3>
+        <div class="split">
+          <div class="card">
+            <div class="chips">
+              <button id="odi" aria-pressed="true">ODI</button
+              ><button id="t20" aria-pressed="false">T20I</button>
+            </div>
+            <label for="over">Over</label
+            ><input type="range" id="over" min="1" max="50" value="1" />
+            <div class="big" id="ppBig"></div>
+            <p class="mute">
+              Maximum fielders outside the 30-yard circle. Interruptions and
+              competition rules can change this.
+            </p>
+          </div>
+          <div class="card">
+            <svg
+              id="pp"
+              viewBox="0 0 300 300"
+              role="img"
+              aria-label="Fielders inside and outside the circle"
+              style="max-width: 320px; margin: auto"
+            ></svg>
+          </div>
+        </div>
+        <h3 style="margin-top: 32px">Umpire signals</h3>
+        <div
+          class="grid"
+          id="signals"
+          style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr))"
+        ></div>
+        <h3 style="margin-top: 32px">Officials</h3>
+        <div class="grid" id="officials"></div>
+        <h3 style="margin-top: 32px">DRS and technology</h3>
+        <div class="grid" id="tech"></div>
+        <p class="mute">
+          DRS availability and review limits depend on the competition.
+        </p>
+      </section>
+
+      <section id="formats">
+        <h2>Formats and tournaments</h2>
+        <div class="grid" id="fmts"></div>
+        <p class="mute">
+          A standard over has six legal balls. Wides and no-balls do not count.
+          Balls: red for Tests, white for limited overs, pink for some day-night
+          Tests.
+        </p>
+        <h3 style="margin-top: 28px">Major competitions</h3>
+        <div class="grid" id="tours"></div>
+      </section>
+
+      <section id="stats">
+        <h2>Scoreboard calculators</h2>
+        <p class="mute">
+          Change the numbers. Write part overs the cricket way: 3.4 means 3
+          overs and 4 balls.
+        </p>
+        <div class="grid">
+          <div class="card">
+            <h3>Chase</h3>
+            <label for="tg">Target</label
+            ><input id="tg" type="number" value="181" /><label for="sc"
+              >Score now</label
+            ><input id="sc" type="number" value="90" /><label for="ov"
+              >Overs bowled</label
+            ><input id="ov" type="number" step="0.1" value="10" /><label
+              for="mx"
+              >Total overs</label
+            ><input id="mx" type="number" value="20" />
+            <div class="big" id="rrr"></div>
+            <p class="mute" id="crr"></p>
+          </div>
+          <div class="card">
+            <h3>Batting</h3>
+            <label for="r">Runs</label
+            ><input id="r" type="number" value="60" /><label for="bf"
+              >Balls faced</label
+            ><input id="bf" type="number" value="40" /><label for="dm"
+              >Times dismissed</label
+            ><input id="dm" type="number" value="1" />
+            <div class="big" id="sr"></div>
+            <p class="mute" id="avg"></p>
+          </div>
+          <div class="card">
+            <h3>Bowling</h3>
+            <label for="rc">Runs conceded</label
+            ><input id="rc" type="number" value="28" /><label for="bo"
+              >Overs</label
+            ><input id="bo" type="number" step="0.1" value="4" /><label for="wk"
+              >Wickets</label
+            ><input id="wk" type="number" value="2" />
+            <div class="big" id="eco"></div>
+            <p class="mute" id="bavg"></p>
+          </div>
+        </div>
+        <h3 style="margin-top: 32px">Tactics</h3>
+        <div class="grid" id="tactics"></div>
+        <h3 style="margin-top: 32px">Dictionary</h3>
+        <label for="q">Search a term</label
+        ><input id="q" placeholder="Try googly, DLS or free hit" />
+        <div class="grid" id="terms"></div>
+      </section>
+
+      <section id="nepal">
+        <h2>Nepal cricket</h2>
+        <p class="mute">
+          Players widely associated with the national side. The Nepal Premier
+          League is the country's franchise T20 competition.
+        </p>
+        <div class="grid" id="np"></div>
+      </section>
+
+      <section id="quiz">
+        <h2>Quick quiz</h2>
+        <p class="big" id="score"></p>
+        <div class="grid" id="qs"></div>
+        <p><button id="again">Restart quiz</button></p>
+      </section>
+      <footer>
+        An educational overview. Playing conditions vary by competition, age
+        group and format. For official rules see the
+        <a href="https://www.lords.org/mcc/the-laws-of-cricket"
+          >MCC Laws of Cricket</a
+        >
+        and <a href="https://www.icc-cricket.com/">ICC</a>.
+      </footer>
+    </main>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const rows = (s) =>
+        s
+          .trim()
+          .split("\n")
+          .map((l) => l.split("|"));
+      const cards = (id, s) =>
+        ($(id).innerHTML = rows(s)
+          .map(
+            ([a, b]) =>
+              `<div class="card"><h3>${a}</h3><p class="mute">${b}</p></div>`,
+          )
+          .join(""));
+      cards(
+        "pitchTypes",
+        `Green pitch|Grass may help seam movement and fast bowlers.
+Dry pitch|May offer more grip and turn for spin.
+Flat pitch|Often predictable bounce and good for batting.
+Cracked pitch|Uneven bounce or movement may develop.`,
+      );
+      cards(
+        "kit",
+        `Bat and ball|The bat scores runs; the ball is delivered by the bowler.
+Stumps and bails|Together they form the wicket.
+Helmet and gloves|Protect the head and hands.
+Pads and guard|Protect the legs and abdomen.
+Shoes|Grip and stability.
+Keeping gloves|Help the wicketkeeper catch and collect.`,
+      );
+      cards(
+        "roles",
+        `Batter|Scores runs and protects the wicket.
+Bowler|Takes wickets and restricts scoring.
+All-rounder|Contributes with bat and ball.
+Wicketkeeper|Stands behind the stumps to catch or stump.
+Fielder|Stops, catches and returns the ball.
+Captain|Leads the team and makes tactical calls.`,
+      );
+      cards(
+        "flow",
+        `1. Toss|The winning captain chooses to bat or field.
+2. Innings|One side scores runs while the other takes wickets and limits runs.
+3. Overs|Six legal balls each. A bowler cannot bowl two in a row, and batters change ends after each over.
+4. Change over|Teams swap roles according to the format.
+5. Result|The higher valid score wins, subject to format rules and tie-breaks.`,
+      );
+      cards(
+        "outs",
+        `Bowled|The ball puts down the wicket.
+Caught|A fielder catches it off the bat or glove before it touches the ground.
+LBW|Leg Before Wicket, when the Law's conditions are met.
+Run out|The wicket is put down while the batter is out of their ground.
+Stumped|The keeper puts down the wicket with the batter out of their ground.
+Hit wicket|The batter puts down their own wicket.
+Hit the ball twice|A deliberate second strike, except to protect the wicket.
+Obstructing the field|Deliberately obstructing or distracting fielders.
+Timed out|The new batter is not ready in time.
+Retired out|A batter retires and does not resume as the Laws allow.`,
+      );
+      cards(
+        "extras",
+        `Wide|Too wide or high to be a fair ball.
+No-ball|Breaks a no-ball condition.
+Bye|Runs without touching bat or body.
+Leg-bye|Runs off the body, when conditions are met.
+Penalty runs|Awarded under particular Laws.
+Four and six|Four: reaches the boundary after bouncing. Six: clears it without bouncing.`,
+      );
+      cards(
+        "officials",
+        `On-field umpire|Makes decisions during play.
+Square-leg umpire|Helps with run-outs and stumpings.
+Third umpire|Reviews eligible decisions on video.
+Fourth umpire|Supports match operations.
+Match referee|Oversees conduct and administration.
+Scorer|Records runs, wickets and overs.`,
+      );
+      cards(
+        "tech",
+        `Ball tracking|Estimates path and impact for LBW reviews.
+UltraEdge|Helps detect bat-ball contact.
+Video replay|Several camera angles.
+Speed gun|Measures delivery speed.
+LED stumps|Help show when the wicket is broken.`,
+      );
+      cards(
+        "fmts",
+        `Test|Up to five days, two innings each, traditionally red ball.
+ODI|50 overs each, white ball.
+T20|20 overs each, white ball.
+T10|10 overs each.
+The Hundred|100 legal balls each, with its own rules.
+First-class|Domestic multi-day cricket.
+List A|Domestic one-day cricket.
+T20 leagues|Franchise competitions.`,
+      );
+      cards(
+        "tours",
+        `ICC Cricket World Cup|International 50-over championship.
+ICC T20 World Cup|International T20 championship.
+World Test Championship|The Test title.
+Asia Cup|Contested by Asian teams.
+IPL|Indian franchise T20 league.
+BBL|Australian franchise T20 league.
+CPL|Caribbean franchise T20 league.
+NPL|Nepalese franchise T20 league.`,
+      );
+      cards(
+        "tactics",
+        `Batting|Build partnerships, rotate strike, keep wickets, find gaps, read the pitch, then accelerate.
+Bowling|Vary line, length and pace, bowl to your field, use conditions and build pressure.
+Fielding|Attack with catchers for wickets, guard the boundary when defending, save singles and relay throws.`,
+      );
+      cards(
+        "np",
+        `Rohit Paudel|Batter; has captained Nepal.
+Sandeep Lamichhane|Leg-spin bowler.
+Dipendra Singh Airee|All-rounder.
+Kushal Bhurtel|Batter.
+Aasif Sheikh|Wicketkeeper-batter.
+Sompal Kami|Fast bowling all-rounder.
+Karan KC|Fast bowler.`,
+      );
+      cards(
+        "batTerms",
+        `Duck / golden duck|Out for zero / out first ball.
+50, 100, 200|Half-century, century, double century.
+Not out|Remains unbeaten.
+Partnership|Runs two batters score together.
+Strike rate|Runs per 100 balls.`,
+      );
+
+      /* dictionary */
+      const T = rows(`Appeal|Fielding side asks the umpire for a decision.
+Edge|Contact with an edge of the bat; inside or outside.
+Dead ball|The ball is no longer in play.
+Free hit|A delivery on which certain dismissals are not possible.
+DLS method|Duckworth-Lewis-Stern, revises targets in interrupted limited-overs matches.
+Super Over|One-over-each tie-break.
+Nightwatchman|Lower-order batter sent in near the end of a Test day.
+Tailender|Batter near the end of the order.
+Pinch hitter|Batter promoted to score quickly.
+Clean bowled|The ball puts down the wicket.
+Maiden over|An over with no runs charged to the bowler.
+Powerplay|Period with fielding restrictions.
+Target|Runs the chasing team needs to win.
+Run rate|Runs divided by overs faced.
+Required run rate|Runs needed divided by overs left.
+Googly|A leg-spinner's ball that turns the opposite way.
+Yorker|A very full ball at the batter's feet.
+Bouncer|A short ball rising at the batter.`);
+      const showT = () => {
+        const q = $("q").value.toLowerCase();
+        const m = T.filter((t) => t.join(" ").toLowerCase().includes(q));
+        $("terms").innerHTML =
+          m
+            .map(
+              ([a, b]) =>
+                `<div class="card"><h3>${a}</h3><p class="mute">${b}</p></div>`,
+            )
+            .join("") || "<p>No term found. Try a shorter word.</p>";
+      };
+      $("q").oninput = showT;
+      showT();
+
+      /* 3D-style ball */
+      const norm = (v) => {
+        const l = Math.hypot(...v) || 1;
+        return v.map((x) => x / l);
+      };
+      const cross = (a, b) => [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+      ];
+      const rot = (p, k, a) => {
+        const c = Math.cos(a),
+          s = Math.sin(a),
+          x = cross(k, p),
+          d = k[0] * p[0] + k[1] * p[1] + k[2] * p[2];
+        return p.map((v, i) => v * c + x[i] * s + k[i] * d * (1 - c));
+      };
+      function drawBall(cv, n, axis, angle, color, arrow) {
+        const S = cv.clientWidth || 300,
+          dp = devicePixelRatio || 1;
+        if (cv.width !== Math.round(S * dp)) {
+          cv.width = cv.height = Math.round(S * dp);
+        }
+        const g = cv.getContext("2d");
+        g.setTransform(dp, 0, 0, dp, 0, 0);
+        g.clearRect(0, 0, S, S);
+        const c = S / 2,
+          R = S * 0.34,
+          k = norm(axis);
+        n = norm(n);
+        const gr = g.createRadialGradient(
+          c - R * 0.4,
+          c - R * 0.45,
+          R * 0.1,
+          c,
+          c,
+          R,
+        );
+        gr.addColorStop(0, color[0]);
+        gr.addColorStop(1, color[1]);
+        g.shadowColor = color[0];
+        g.shadowBlur = 40;
+        g.fillStyle = gr;
+        g.beginPath();
+        g.arc(c, c, R, 0, 7);
+        g.fill();
+        g.shadowBlur = 0;
+        const u = norm(cross(n, Math.abs(n[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])),
+          v = cross(n, u);
+        for (const off of [-0.11, -0.04, 0.04, 0.11])
+          for (let i = 0; i < 90; i++) {
+            const t = (i / 90) * 6.283,
+              q = Math.sqrt(1 - off * off);
+            const p = rot(
+              u.map(
+                (x, j) =>
+                  (x * Math.cos(t) + v[j] * Math.sin(t)) * q + n[j] * off,
+              ),
+              k,
+              angle,
+            );
+            if (p[2] < 0) continue;
+            g.fillStyle = `rgba(255,250,235,${0.25 + 0.75 * p[2]})`;
+            g.beginPath();
+            g.arc(
+              c + p[0] * R,
+              c - p[1] * R,
+              Math.abs(off) > 0.06 ? S * 0.007 : S * 0.004,
+              0,
+              7,
+            );
+            g.fill();
+          }
+        if (arrow) {
+          /* gold maker's mark and spin direction */
+          for (const d of [
+            [0.55, -0.45, 0.7],
+            [0.4, -0.55, 0.73],
+            [0.68, -0.33, 0.65],
+            [-0.6, 0.2, -0.77],
+            [-0.7, 0.05, -0.71],
+          ]) {
+            const p = rot(norm(d), k, angle);
+            if (p[2] > 0) {
+              g.fillStyle = `rgba(255,194,71,${p[2]})`;
+              g.beginPath();
+              g.arc(c + p[0] * R, c - p[1] * R, S * 0.014, 0, 7);
+              g.fill();
+            }
+          }
+          const a = norm(
+              cross(k, Math.abs(k[2]) > 0.9 ? [0, 1, 0] : [0, 0, 1]),
+            ),
+            b = cross(k, a),
+            pts = [];
+          for (let i = 0; i <= 40; i++) {
+            const t = (i / 40) * 4.6;
+            pts.push(
+              a.map((x, j) => (x * Math.cos(t) + b[j] * Math.sin(t)) * 1.25),
+            );
+          }
+          g.strokeStyle = g.fillStyle = "#ffc247";
+          g.lineWidth = 3;
+          g.beginPath();
+          pts.forEach((p, i) =>
+            i
+              ? g.lineTo(c + p[0] * R, c - p[1] * R)
+              : g.moveTo(c + p[0] * R, c - p[1] * R),
+          );
+          g.stroke();
+          const e = pts[40],
+            f = pts[38],
+            h = Math.atan2(f[1] - e[1], e[0] - f[0]),
+            x = c + e[0] * R,
+            y = c - e[1] * R;
+          g.beginPath();
+          g.moveTo(x + 11 * Math.cos(h), y + 11 * Math.sin(h));
+          g.lineTo(x + 9 * Math.cos(h + 2.4), y + 9 * Math.sin(h + 2.4));
+          g.lineTo(x + 9 * Math.cos(h - 2.4), y + 9 * Math.sin(h - 2.4));
+          g.fill();
+        }
+      }
+      /* name, description, note, spin axis, seam normal, spin speed, bounce point, swing, turn, bounce height, flight arc
+   swing/turn: + moves to leg side, - to off side */
+      const BACK = [1, 0, 0],
+        UP = [1, 0, 0];
+      const B = {
+        Spin: [
+          [
+            "Off-break",
+            "Turns from the off side towards the leg side.",
+            "Clockwise spin",
+            [0, 0.3, -1],
+            [0, 0.3, -1],
+            7,
+            0.72,
+            -0.15,
+            1,
+            0.7,
+            0.5,
+          ],
+          [
+            "Leg-break",
+            "Turns from the leg side towards the off side.",
+            "Anticlockwise spin",
+            [0, 0.3, 1],
+            [0, 0.3, 1],
+            7,
+            0.72,
+            0.15,
+            -1,
+            0.7,
+            0.5,
+          ],
+          [
+            "Googly",
+            "A leg-spinner's ball that turns the other way, into the right-hander.",
+            "Clockwise, from a leg-spin action",
+            [-0.2, 0.5, -1],
+            [-0.2, 0.5, -1],
+            7,
+            0.72,
+            -0.1,
+            0.9,
+            0.85,
+            0.6,
+          ],
+          [
+            "Doosra",
+            "An off-spinner's ball that turns away instead.",
+            "Anticlockwise, from an off-spin action",
+            [0.2, 0.4, 1],
+            [0.2, 0.4, 1],
+            7,
+            0.72,
+            0.1,
+            -0.8,
+            0.75,
+            0.55,
+          ],
+          [
+            "Arm ball",
+            "Goes on fairly straight instead of turning much.",
+            "Upright seam, backspin",
+            BACK,
+            [1, 0, 0.2],
+            5,
+            0.72,
+            -0.3,
+            0,
+            0.6,
+            0.35,
+          ],
+          [
+            "Top-spinner",
+            "Forward spin makes it dip and bounce higher.",
+            "Top-spin",
+            [-1, 0, 0],
+            UP,
+            8,
+            0.68,
+            0,
+            0,
+            1.25,
+            0.8,
+          ],
+          [
+            "Slider",
+            "A flat, skidding leg-spin variation.",
+            "Mostly backspin",
+            [1, 0.2, 0.3],
+            [1, 0.2, 0.3],
+            5,
+            0.74,
+            0,
+            -0.15,
+            0.4,
+            0.2,
+          ],
+          [
+            "Flipper",
+            "Backspin keeps it low and quick.",
+            "Strong backspin",
+            BACK,
+            [1, 0, 0],
+            9,
+            0.75,
+            0,
+            0,
+            0.3,
+            0.15,
+          ],
+          [
+            "Carrom ball",
+            "Flicked out with a finger. It can go either way; here it turns away.",
+            "Finger-flicked spin",
+            [0.3, 0.5, 0.8],
+            [0.3, 0.5, 0.8],
+            6,
+            0.72,
+            0,
+            -0.7,
+            0.7,
+            0.45,
+          ],
+          [
+            "Drift",
+            "Moves sideways in the air, then turns back.",
+            "Tilted spin axis",
+            [0, 0.7, -0.7],
+            [0, 0.7, -0.7],
+            7,
+            0.72,
+            -0.9,
+            1.2,
+            0.7,
+            0.55,
+          ],
+          [
+            "Dip",
+            "Drops more sharply late in its flight.",
+            "Heavy top-spin",
+            [-1, 0.2, -0.2],
+            [1, -0.2, 0.2],
+            9,
+            0.6,
+            0,
+            0.3,
+            1,
+            1.3,
+          ],
+        ],
+        "Swing and seam": [
+          [
+            "Outswinger",
+            "Swings away from the batter in the air.",
+            "Seam angled to the off side",
+            [0.9, 0, -0.4],
+            [0.9, 0, -0.4],
+            6,
+            0.7,
+            -1,
+            0,
+            0.75,
+            0.15,
+          ],
+          [
+            "Inswinger",
+            "Swings into the batter in the air.",
+            "Seam angled to the leg side",
+            [0.9, 0, 0.4],
+            [0.9, 0, 0.4],
+            6,
+            0.7,
+            1,
+            0,
+            0.75,
+            0.15,
+          ],
+          [
+            "Reverse swing",
+            "An older ball moves opposite to conventional swing. Here the seam points off but it comes in.",
+            "Worn ball, moves against the seam",
+            [0.9, 0, -0.4],
+            [0.9, 0, -0.4],
+            6,
+            0.8,
+            1,
+            0,
+            0.55,
+            0.1,
+          ],
+          [
+            "Late swing",
+            "The movement shows late in the flight.",
+            "Upright seam, backspin",
+            [0.9, 0, -0.4],
+            [0.9, 0, -0.4],
+            6,
+            0.8,
+            "late",
+            0,
+            0.6,
+            0.12,
+          ],
+          [
+            "Off-cutter",
+            "Grips and cuts from off towards leg after pitching.",
+            "Fingers drag across the seam",
+            [0, 0.5, -0.8],
+            [1, 0, 0],
+            5,
+            0.7,
+            0,
+            0.6,
+            0.75,
+            0.2,
+          ],
+          [
+            "Leg-cutter",
+            "Grips and cuts from leg towards off after pitching.",
+            "Fingers drag the other way",
+            [0, 0.5, 0.8],
+            [1, 0, 0],
+            5,
+            0.7,
+            0,
+            -0.6,
+            0.75,
+            0.2,
+          ],
+          [
+            "Cross-seam",
+            "Released with the seam across, for less predictable bounce.",
+            "Seam across",
+            [1, 0, 0],
+            [0, 1, 0],
+            6,
+            0.66,
+            0,
+            0,
+            0.95,
+            0.15,
+          ],
+        ],
+        "Pace and length": [
+          [
+            "Good length",
+            "Pitches where scoring is difficult.",
+            "Upright seam",
+            BACK,
+            UP,
+            6,
+            0.68,
+            0,
+            0,
+            0.75,
+            0.15,
+          ],
+          [
+            "Yorker",
+            "Very full, pitching near the batter's feet.",
+            "Upright seam",
+            BACK,
+            UP,
+            6,
+            0.93,
+            0,
+            0,
+            0.15,
+            0.15,
+          ],
+          [
+            "Wide yorker",
+            "A yorker aimed well wide of the batter.",
+            "Upright seam",
+            BACK,
+            UP,
+            6,
+            0.93,
+            "wide",
+            0,
+            0.15,
+            0.15,
+          ],
+          [
+            "Full toss",
+            "Reaches the batter without bouncing.",
+            "No bounce",
+            BACK,
+            UP,
+            6,
+            1.1,
+            0,
+            0,
+            0.8,
+            0.1,
+          ],
+          [
+            "Bouncer",
+            "Pitches short and rises at the batter.",
+            "Upright seam",
+            BACK,
+            UP,
+            6,
+            0.48,
+            0,
+            0,
+            1.65,
+            0,
+          ],
+          [
+            "Slower ball",
+            "Same action, less pace, to fool the timing.",
+            "Less speed",
+            BACK,
+            UP,
+            3,
+            0.7,
+            0,
+            0,
+            0.65,
+            0.7,
+          ],
+          [
+            "Knuckleball",
+            "Held with the knuckles, comes out slow with little spin.",
+            "Very little spin",
+            BACK,
+            UP,
+            0.6,
+            0.72,
+            0,
+            0,
+            0.6,
+            0.6,
+          ],
+          [
+            "Back-of-hand slower ball",
+            "Released with the back of the hand facing the batter.",
+            "Hand turned over",
+            [-0.7, 0.3, -0.6],
+            [0.8, 0.3, 0.2],
+            4,
+            0.72,
+            0,
+            0.15,
+            0.65,
+            0.9,
+          ],
+        ],
+      };
+      let cat = "Spin",
+        cur = B.Spin[0],
+        t0 = performance.now(),
+        shot = t0;
+      function chips(id, list, on, click) {
+        const el = $(id);
+        el.innerHTML = "";
+        list.forEach((n) => {
+          const b = document.createElement("button");
+          b.textContent = n;
+          b.setAttribute("aria-pressed", n === on);
+          b.onclick = () => click(n);
+          el.appendChild(b);
+        });
+      }
+      function lab() {
+        chips("cats", Object.keys(B), cat, (n) => {
+          cat = n;
+          cur = B[n][0];
+          lab();
+        });
+        chips(
+          "balls",
+          B[cat].map((b) => b[0]),
+          cur[0],
+          (n) => {
+            cur = B[cat].find((b) => b[0] === n);
+            lab();
+          },
+        );
+        $("bName").textContent = cur[0];
+        $("bText").textContent = cur[1];
+        $("spinNote").textContent = cur[2];
+        shot = performance.now();
+        paths(1);
+      }
+      /* trajectory */
+      function at(s) {
+        const [, , , , , , sb, sw, turn, hb, arc] = cur;
+        let side =
+          sw === "late"
+            ? -1 * Math.pow(s, 5)
+            : sw === "wide"
+              ? -1.1 * s
+              : sw * s * s;
+        if (sw && turn && s > sb)
+          side = sw * sb * sb; /* drift stops at the bounce */
+        if (s > sb) side += (turn * (s - sb)) / (1 - sb);
+        const u = s / sb;
+        let h =
+          s <= sb
+            ? 2.1 * (1 - u * u) + arc * Math.sin(Math.PI * u)
+            : hb * Math.sin((((s - sb) / (1 - sb)) * Math.PI) / 2);
+        if (sb > 1) h = 2.1 - (2.1 - hb) * s + arc * Math.sin(Math.PI * s);
+        return [side, h];
+      }
+      function paths(p) {
+        for (const id of ["top", "side"]) {
+          const g = $(id).getContext("2d"),
+            top = id === "top",
+            X = (s) => 40 + s * 600;
+          const Y = (v) => (top ? 110 + v * 55 : 185 - v * 62);
+          g.clearRect(0, 0, 700, 220);
+          g.fillStyle = top ? "#d9a66b" : "#1f7a5a";
+          top ? g.fillRect(20, 45, 660, 130) : g.fillRect(0, 186, 700, 34);
+          g.fillStyle = "#fff";
+          if (top) {
+            g.fillRect(X(1), 97, 5, 26);
+            g.fillRect(X(0), 97, 5, 26);
+          } else {
+            g.fillRect(X(1), 141, 6, 45);
+            g.fillRect(X(0), 141, 6, 45);
+          }
+          g.font = "20px sans-serif";
+          g.fillStyle = "#f6f2ff";
+          g.fillText("Bowler", 20, top ? 28 : 212);
+          g.fillText("Batter", 600, top ? 28 : 212);
+          if (top) {
+            g.fillText("Off side ↑", 300, 28);
+            g.fillText("Leg side ↓", 300, 205);
+          }
+          g.setLineDash([8, 8]);
+          g.strokeStyle = "#ffffffaa";
+          g.lineWidth = 2;
+          g.beginPath();
+          for (let i = 0; i <= 100; i++) {
+            const s = i / 100,
+              y = top ? Y(0) : Y(at(s)[1]);
+            i ? g.lineTo(X(s), y) : g.moveTo(X(s), y);
+          }
+          if (top) g.stroke();
+          g.setLineDash([]);
+          g.strokeStyle = "#e0185c";
+          g.lineWidth = 6;
+          g.lineCap = "round";
+          g.beginPath();
+          for (let i = 0; i <= p * 100; i++) {
+            const s = i / 100,
+              v = at(s),
+              y = Y(top ? v[0] : v[1]);
+            i ? g.lineTo(X(s), y) : g.moveTo(X(s), y);
+          }
+          g.stroke();
+          const v = at(p);
+          g.fillStyle = "#e0185c";
+          g.strokeStyle = "#fff";
+          g.lineWidth = 2;
+          g.beginPath();
+          g.arc(X(p), Y(top ? v[0] : v[1]), 10, 0, 7);
+          g.fill();
+          g.stroke();
+          const sb = cur[6];
+          if (sb < 1 && p >= sb) {
+            g.strokeStyle = "#ffc247";
+            g.beginPath();
+            g.arc(X(sb), Y(top ? at(sb)[0] : 0), 17, 0, 7);
+            g.stroke();
+          }
+        }
+      }
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function frame(now) {
+        const t = still ? 0 : (now - t0) / 1000;
+        drawBall($("heroBall"), [1, 0.3, 0.5], [0.2, 1, 0.4], t * 1.4, [
+          "#ff7aa6",
+          "#8d0f3f",
+        ]);
+        const red =
+          cat === "Spin"
+            ? ["#ff6b6b", "#6e0c14"]
+            : cat === "Pace and length"
+              ? ["#ffffff", "#8d8aa8"]
+              : ["#ff7a59", "#7a1606"];
+        const tilt = (v) =>
+          cat === "Spin" && Math.abs(v[2]) > 0.6 ? [v[0], v[1] + 0.5, v[2]] : v;
+        drawBall(
+          $("labBall"),
+          tilt(cur[4]),
+          tilt(cur[3]),
+          t * cur[5] * 0.8,
+          red,
+          true,
+        );
+        if (!still) {
+          const speed = cur[5] < 4 ? 2400 : 1700;
+          paths(Math.min(1, ((now - shot) % (speed + 900)) / speed));
+        }
+        requestAnimationFrame(frame);
+      }
+      lab();
+      requestAnimationFrame(frame);
+
+      /* shot wheel: bearing 0 = straight back past bowler, + = off side */
+      const SH = rows(`Straight drive|0|Straight bat, back towards the bowler.
+Cover drive|55|Driven through the off-side covers.
+On-drive|-25|Driven towards the leg side.
+Flick|-65|Wristy shot to the leg side.
+Pull|-95|Horizontal bat to a short ball at chest or waist height.
+Hook|-135|Played to a short ball rising higher.
+Cut|100|Square or behind square on the off side.
+Sweep|-120|Played low, usually to spin.
+Reverse sweep|120|A sweep with the bat turned to the opposite side.
+Scoop / ramp|-170|Lifts the ball over or behind the batter.
+Helicopter shot|-40|A whirling wrist finish associated with MS Dhoni.`);
+      function wheel(i) {
+        const [n, a, d] = SH[i],
+          r = (a * Math.PI) / 180,
+          x = 150 - Math.sin(r) * 120,
+          y = 150 + Math.cos(r) * 120;
+        $("wheel").innerHTML =
+          `<circle cx="150" cy="150" r="140" fill="#1f7a5a"/><circle cx="150" cy="150" r="80" fill="none" stroke="#fff" stroke-dasharray="4 6" opacity=".5"/><rect x="141" y="140" width="18" height="70" fill="#d9a66b"/><path d="M150 150L${x} ${y}" stroke="#ffc247" stroke-width="5" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="9" fill="#ff4f87" stroke="#fff"/><circle cx="150" cy="150" r="7" fill="#fff"/><g fill="#fff" font-size="12"><text x="24" y="154">OFF</text><text x="250" y="154">LEG</text><text x="150" y="270" text-anchor="middle">Bowler's end</text></g>`;
+        $("sName").textContent = n;
+        $("sText").textContent = d;
+        chips(
+          "shots",
+          SH.map((s) => s[0]),
+          n,
+          (m) => wheel(SH.findIndex((s) => s[0] === m)),
+        );
+      }
+      wheel(1);
+
+      /* field map */
+      const F = rows(`Wicketkeeper|200|100|Behind the stumps.
+Slip|163|108|Behind the batter on the off side.
+Gully|130|125|Behind point, near the slips.
+Third man|85|55|Behind the slips near the boundary.
+Point|85|165|Off side, square of the wicket.
+Backward point|92|138|Just behind point.
+Cover|100|215|Off side, in front of point.
+Extra cover|120|245|Between cover and mid-off.
+Mid-off|160|270|Near the bowler on the off side.
+Mid-on|240|270|Near the bowler on the leg side.
+Square leg|310|165|Leg side, square of the wicket.
+Fine leg|305|52|Behind square on the leg side.
+Long-on|270|362|Deep, fairly straight, leg side.
+Long-off|130|362|Deep, fairly straight, off side.
+Midwicket|295|235|Between square leg and mid-on.
+Deep midwicket|355|270|Deep on the leg side.
+Deep cover|40|260|Deep on the off side.
+Short leg|225|160|Close in on the leg side.
+Silly point|172|170|Very close on the off side.`);
+      function field(i) {
+        const [n, , , d] = F[i];
+        $("fName").textContent = n;
+        $("fText").textContent = d;
+        $("ground").innerHTML =
+          `<circle cx="200" cy="200" r="195" fill="#1f7a5a"/><circle cx="200" cy="200" r="120" fill="none" stroke="#fff" stroke-dasharray="4 6" opacity=".5"/><rect x="190" y="130" width="20" height="120" fill="#d9a66b"/>` +
+          F.map(
+            (f, j) =>
+              `<circle data-i="${j}" cx="${f[1]}" cy="${f[2]}" r="${j === i ? 11 : 7}" fill="${j === i ? "#ff4f87" : "#fff"}" style="cursor:pointer"><title>${f[0]}</title></circle>`,
+          ).join("") +
+          `<text x="${Math.min(340, Math.max(60, +F[i][1]))}" y="${+F[i][2] - 18}" text-anchor="middle" fill="#fff" font-weight="800" font-size="15">${n}</text>`;
+        chips(
+          "fList",
+          F.map((f) => f[0]),
+          n,
+          (m) => field(F.findIndex((f) => f[0] === m)),
+        );
+      }
+      $("ground").addEventListener("click", (e) => {
+        const i = e.target.dataset.i;
+        if (i !== undefined) field(+i);
+      });
+      field(1);
+
+      /* powerplay */
+      let odi = true;
+      function pp() {
+        const o = +$("over").value,
+          out = odi ? (o <= 10 ? 2 : o <= 40 ? 4 : 5) : o <= 6 ? 2 : 5;
+        $("ppBig").textContent = `Over ${o}: ${out} outside`;
+        const dots = (n, r, c, off) =>
+          Array.from({ length: n }, (_, i) => {
+            const a = (i / n) * 6.283 + off;
+            return `<circle cx="${150 + r * Math.cos(a)}" cy="${150 + r * Math.sin(a)}" r="8" fill="${c}"/>`;
+          }).join("");
+        $("pp").innerHTML =
+          `<circle cx="150" cy="150" r="145" fill="#1f7a5a"/><circle cx="150" cy="150" r="80" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 6"/><rect x="142" y="120" width="16" height="60" fill="#d9a66b"/>${dots(9 - out, 55, "#fff", 0.4)}${dots(out, 115, "#ffc247", 0.9)}`;
+      }
+      function fmt(v) {
+        odi = v;
+        $("odi").setAttribute("aria-pressed", v);
+        $("t20").setAttribute("aria-pressed", !v);
+        $("over").max = v ? 50 : 20;
+        pp();
+      }
+      $("odi").onclick = () => fmt(true);
+      $("t20").onclick = () => fmt(false);
+      $("over").oninput = pp;
+      pp();
+
+      /* signals: arm paths */
+      const SG = [
+        ["Out", "M50 45L32 70M50 45L68 40L70 14"],
+        ["No-ball", "M50 45L32 70M50 45L95 45"],
+        ["Six", "M50 45L30 6M50 45L70 6"],
+        ["Four (arm waves)", "M50 45L32 70M50 45L75 55L42 50"],
+        ["Wide", "M50 45L5 45M50 45L95 45"],
+        ["Bye", "M50 45L32 70M50 45L60 4"],
+        ["Leg-bye", "M50 45L32 70M50 45L68 66L58 80M50 65L68 80L62 112"],
+      ];
+      $("signals").innerHTML = SG.map(
+        ([n, p]) =>
+          `<div class="card" style="text-align:center"><svg viewBox="0 0 100 120" width="90" style="margin:auto" fill="none" stroke="#ffc247" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="50" cy="24" r="10"/><path d="M50 36V75${n === "Leg-bye" ? "L38 112" : "L36 112M50 75L64 112"}${p}"/></svg><b>${n}</b></div>`,
+      ).join("");
+
+      /* calculators */
+      const balls = (o) => {
+        const w = Math.floor(o);
+        return w * 6 + Math.min(5, Math.round((o - w) * 10));
+      };
+      const f = (a, b, m = 1) => (b > 0 ? ((a * m) / b).toFixed(2) : "–");
+      function calc() {
+        const v = (id) => Math.max(0, +$(id).value || 0),
+          done = balls(v("ov")),
+          left = v("mx") * 6 - done,
+          need = v("tg") - v("sc");
+        $("rrr").textContent =
+          need <= 0
+            ? "Won"
+            : left <= 0
+              ? "Overs done"
+              : "RRR " + f(need, left, 6);
+        $("crr").textContent =
+          `Current rate ${f(v("sc"), done, 6)}. ${Math.max(0, need)} runs from ${Math.max(0, left)} balls.`;
+        $("sr").textContent = "SR " + f(v("r"), v("bf"), 100);
+        $("avg").textContent =
+          `Average ${f(v("r"), v("dm"))} (runs ÷ dismissals)`;
+        $("eco").textContent = "Econ " + f(v("rc"), balls(v("bo")), 6);
+        $("bavg").textContent =
+          `Average ${f(v("rc"), v("wk"))}, strike rate ${f(balls(v("bo")), v("wk"))}`;
+      }
+      document
+        .querySelectorAll("#stats input[type=number]")
+        .forEach((i) => (i.oninput = calc));
+      calc();
+
+      /* quiz */
+      const Q = rows(`How long is a cricket pitch?|22 yards|18 yards|25 yards
+Legal balls in an over?|Six|Five|Eight
+Players in a team?|Eleven|Nine|Twelve
+What does LBW stand for?|Leg Before Wicket|Leg Behind Wicket|Long Ball Wide
+Overs per side in T20?|20|25|50
+What is a googly?|A leg-spinner's ball turning the other way|A very full ball|A short rising ball
+What is a maiden over?|No runs charged to the bowler|Three wickets in an over|A bowler's first over
+Which method revises rain-hit targets?|DLS|DRS|LBW`);
+      function quiz() {
+        let right = 0,
+          done = 0;
+        const sc = () =>
+          ($("score").textContent = `${right} of ${Q.length} correct`);
+        sc();
+        $("qs").innerHTML = "";
+        Q.forEach(([q, a, b, c], i) => {
+          const d = document.createElement("div");
+          d.className = "card";
+          d.innerHTML = `<h3>${q}</h3><div class="chips"></div><p role="status"></p>`;
+          const o = [a, b, c];
+          for (let k = 0; k < i % 3; k++) o.unshift(o.pop());
+          o.forEach((x) => {
+            const btn = document.createElement("button");
+            btn.textContent = x;
+            btn.onclick = () => {
+              d.querySelectorAll("button").forEach((y) => (y.disabled = true));
+              btn.setAttribute("aria-pressed", "true");
+              done++;
+              if (x === a) right++;
+              d.querySelector("p").textContent =
+                x === a ? "Correct!" : "Answer: " + a;
+              sc();
+            };
+            d.querySelector(".chips").appendChild(btn);
+          });
+          $("qs").appendChild(d);
+        });
+      }
+      $("again").onclick = quiz;
+      quiz();
+    </script>
+  </body>
+</html>
